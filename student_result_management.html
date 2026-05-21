@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Result Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="student_result_management.css">
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">SR</div>
+  <div>
+    <h1>Result Management</h1>
+    <p>Student Academic Portal</p>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="add" onclick="showSection('add')">+ Add Student</button>
+    <button class="tab-btn" data-tab="search" onclick="showSection('search')">⌕ Search</button>
+    <button class="tab-btn" data-tab="all" onclick="showSection('all')">≡ All Students</button>
+    <button class="tab-btn" data-tab="analytics" onclick="showSection('analytics')">Analytics</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- ADD STUDENT -->
+  <div class="section active" id="sec-add">
+    <div class="section-header">
+      <h2>Add Student</h2>
+      <p>Enter student details and subject marks to generate result</p>
+    </div>
+
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Student Name</label>
+          <input type="text" id="inp-name" placeholder="e.g. Atharv Sharma">
+          <span class="error-msg" id="err-name">Name is required</span>
+        </div>
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" id="inp-roll" placeholder="e.g. CSE2024001">
+          <span class="error-msg" id="err-roll">Roll number is required</span>
+          <span class="error-msg" id="err-dup">Result for this session year already exists for this roll number</span>
+        </div>
+
+        <div class="form-group full">
+          <label>Session Year</label>
+          <select id="sel-year">
+            <option value="1" selected>1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Subject Marks (out of 100 each)</label>
+          <div class="subjects-grid">
+            <div>
+              <input type="number" id="m1" placeholder="Mathematics" min="0" max="100">
+              <span class="error-msg" id="err-m1">0–100 only</span>
+            </div>
+            <div>
+              <input type="number" id="m2" placeholder="Physics" min="0" max="100">
+              <span class="error-msg" id="err-m2">0–100 only</span>
+            </div>
+            <div>
+              <input type="number" id="m3" placeholder="Chemistry" min="0" max="100">
+              <span class="error-msg" id="err-m3">0–100 only</span>
+            </div>
+            <div>
+              <input type="number" id="m4" placeholder="English" min="0" max="100">
+              <span class="error-msg" id="err-m4">0–100 only</span>
+            </div>
+            <div>
+              <input type="number" id="m5" placeholder="Computer Sci." min="0" max="100">
+              <span class="error-msg" id="err-m5">0–100 only</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Result Preview -->
+      <div class="result-preview" id="result-preview">
+        <div class="stat-box">
+          <div class="stat-label">Total Marks</div>
+          <div class="stat-value" id="prev-total">—</div>
+          <div style="font-size:0.65rem;color:var(--muted)">out of 500</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Average</div>
+          <div class="stat-value" id="prev-avg">—</div>
+          <div style="font-size:0.65rem;color:var(--muted)">out of 100</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Grade</div>
+          <div class="stat-value" id="prev-grade">—</div>
+          <span class="badge badge-grade" id="prev-grade-badge"></span>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Status</div>
+          <div style="margin-top:10px">
+            <span class="badge" id="prev-status">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+        <button class="btn btn-primary" id="add-update-btn" onclick="addStudent()">Add Student →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="section" id="sec-search">
+    <div class="section-header">
+      <h2>Search Student</h2>
+      <p>Find a student by roll number — see year-by-year analysis</p>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Enter Roll Number (e.g. CSE2024001)" style="font-size:0.9rem;padding:0.75rem 1rem;">
+      <button class="btn btn-primary" onclick="searchStudent()">Search</button>
+    </div>
+
+    <div class="search-result" id="search-result">
+      <div class="sr-header">
+        <div class="sr-avatar" id="sr-avatar">A</div>
+        <div>
+          <div class="sr-name" id="sr-name">—</div>
+          <div class="sr-roll" id="sr-roll">—</div>
+        </div>
+        <div style="margin-left:auto">
+          <span class="badge" id="sr-status-badge">—</span>
+        </div>
+      </div>
+      <div class="sr-stats">
+        <div class="sr-stat">
+          <div class="sr-stat-label">Maths</div>
+          <div class="sr-stat-val" id="sr-m1">—</div>
+        </div>
+        <div class="sr-stat">
+          <div class="sr-stat-label">Physics</div>
+          <div class="sr-stat-val" id="sr-m2">—</div>
+        </div>
+        <div class="sr-stat">
+          <div class="sr-stat-label">Chemistry</div>
+          <div class="sr-stat-val" id="sr-m3">—</div>
+        </div>
+        <div class="sr-stat">
+          <div class="sr-stat-label">English</div>
+          <div class="sr-stat-val" id="sr-m4">—</div>
+        </div>
+        <div class="sr-stat">
+          <div class="sr-stat-label">Comp. Sci</div>
+          <div class="sr-stat-val" id="sr-m5">—</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;padding:0 1.5rem 1.5rem;">
+        <div class="stat-box">
+          <div class="stat-label">Total</div>
+          <div class="stat-value" id="sr-total">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Average</div>
+          <div class="stat-value" id="sr-avg">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Grade</div>
+          <div class="stat-value" id="sr-grade">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="search-not-found" style="display:none;text-align:center;padding:3rem;color:var(--muted);">
+      <div style="font-size:2rem;margin-bottom:0.5rem;opacity:0.4">⊘</div>
+      <p style="font-size:0.8rem;">No student found with that roll number.</p>
+    </div>
+
+    <div id="student-analysis-panel-search" class="student-analysis-panel" style="display:none;"></div>
+  </div>
+
+  <!-- ALL STUDENTS -->
+  <div class="section" id="sec-all">
+    <div class="section-header">
+      <h2>All Students</h2>
+      <p>Complete list of registered students and their results</p>
+    </div>
+
+    <div class="stats-row" id="class-stats" style="display:none">
+      <div class="mini-stat">
+        <div class="mini-stat-icon" style="background:rgba(124,106,247,0.12);color:var(--accent)">👥</div>
+        <div>
+          <div class="mini-stat-label">Total Students</div>
+          <div class="mini-stat-val" id="stat-total">0</div>
+        </div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-icon" style="background:rgba(106,247,201,0.12);color:var(--pass)">✓</div>
+        <div>
+          <div class="mini-stat-label">Pass / Fail</div>
+          <div class="mini-stat-val" id="stat-pass">0 / 0</div>
+        </div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-icon" style="background:rgba(247,201,106,0.12);color:var(--accent2)">⌀</div>
+        <div>
+          <div class="mini-stat-label">Class Average</div>
+          <div class="mini-stat-val" id="stat-avg">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <div class="table-header">
+        <h3>Student Records</h3>
+        <span class="count-badge" id="student-count">0 students</span>
+      </div>
+      <div id="table-container">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>No students added yet. Go to <strong>Add Student</strong> to get started.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="section" id="sec-analytics">
+    <div class="section-header">
+      <h2>Analytics</h2>
+      <p>Compare results across 1st–4th year sessions</p>
+    </div>
+
+    <div class="analytics-controls">
+      <div class="form-group analytics-year-select">
+        <label>Focus Session Year</label>
+        <select id="sel-analytics-year">
+          <option value="1" selected>1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+        </select>
+      </div>
+      <div class="analytics-help">
+        Same roll number = one student. Add each year's result separately with <strong>Session Year</strong> on Add Student.
+      </div>
+    </div>
+
+    <div class="student-lookup-bar">
+      <div class="form-group student-lookup-input">
+        <label>Student-wise analysis</label>
+        <input type="text" id="analytics-student-roll" placeholder="Enter roll number (e.g. CSE2024001)">
+      </div>
+      <button class="btn btn-primary" onclick="lookupStudentAnalysis()">Analyze Student</button>
+    </div>
+
+    <div id="student-analysis-panel-analytics" class="student-analysis-panel" style="display:none;"></div>
+
+    <div class="analytics-stats-grid" id="analytics-stats"></div>
+
+    <div class="analytics-charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Average Comparison</div>
+        <canvas id="chart-avg" class="chart-canvas" height="260"></canvas>
+        <div class="chart-subtitle">Average marks (out of 100) for each year</div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Pass Rate Comparison</div>
+        <canvas id="chart-pass" class="chart-canvas" height="260"></canvas>
+        <div class="chart-subtitle">How many students passed (>= 35 in every subject)</div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-top:1.2rem;">
+      <div class="chart-title">Improvement (Average vs Previous Year)</div>
+      <canvas id="chart-improvement" class="chart-canvas" height="240"></canvas>
+      <div class="chart-subtitle">Shows the change in class average between consecutive years</div>
+    </div>
+
+    <div class="table-wrapper analytics-comparison-wrap" style="margin-top:1.2rem;">
+      <div class="table-header">
+        <h3>Year Comparison</h3>
+        <span class="count-badge" id="analytics-count-badge">—</span>
+      </div>
+      <div id="analytics-comparison-table-container">
+        <div class="empty-state" id="analytics-empty">
+          <div class="empty-icon">📊</div>
+          <p>No analytics data yet. Add students first.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="student_result_management.js"></script>
+</body>
+</html>
